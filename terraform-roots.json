@@ -11,6 +11,7 @@
   "directory/customer-applications",
   "directory/customer-flow",
   "directory/deployment-access",
+  "nodes/admin",
   "nodes/automation",
   "nodes/notify",
   "nodes/pulse-runtime",

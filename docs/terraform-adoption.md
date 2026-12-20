@@ -30,14 +30,14 @@ provider's syntax; some differ from ARM IDs.
 | nodes/identity (deployed) | identity-dev | dev/identity.tfstate |
 | nodes/identity-data (deployed) | identity-data-dev | dev/identity-data.tfstate |
 | nodes/identity-vault (deployed) | identity-vault-dev | dev/identity-vault.tfstate |
-| nodes/identity-messaging (pending backend) | identity-messaging-dev | dev/identity-messaging.tfstate |
+| nodes/admin | admin-dev | dev/admin.tfstate |
+| nodes/identity-messaging (not deployed) | identity-messaging-dev | dev/identity-messaging.tfstate |
 
 The original manifest is the preserved import inventory, not a complete list of
 subsequently created resources. The six deployed roots above own their configured
 resources, provider registrations and scoped grants. Customer-applications also
 owns `azuread_application_certificate.identity_runtime_20261011`.
-`nodes/identity-messaging` has no deployed resources/state; its backend container and operator grant are defined
-but pending separate bootstrap plan/apply approval. Source merge is not a
+`nodes/identity-messaging` has no deployed resources/state; its backend container and operator grant exist. Source merge is not a
 deployment authorization.
 
 All deployed roots use the protected `sthdtfstatedev` account. Customer roots share the same

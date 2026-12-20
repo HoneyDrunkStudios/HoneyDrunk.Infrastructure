@@ -6,6 +6,7 @@ locals {
     "tfstate-resource-groups-dev", "tfstate-platform-dev", "tfstate-access-dev",
     "tfstate-pulse-dev", "tfstate-notify-dev", "tfstate-automation-dev",
     "tfstate-monitoring-dev", "tfstate-deployment-access-dev", "tfstate-customer-directory-dev",
+    "tfstate-admin-dev",
   ])
   tags = {
     "hd:node"        = "honeydrunk-infrastructure"
