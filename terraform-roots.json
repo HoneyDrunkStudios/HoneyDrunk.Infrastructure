@@ -15,6 +15,7 @@
   "nodes/automation",
   "nodes/notify",
   "nodes/pulse-runtime",
+  "nodes/pulse-telemetry",
   "platform",
   "platform/access",
   "platform/monitoring",

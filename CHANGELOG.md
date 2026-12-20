@@ -5,6 +5,8 @@ recorded here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1
 
 ## [Unreleased]
 
+- Add the development telemetry store for Pulse (`nodes/pulse-telemetry`): Application Insights over the shared workspace, an OTLP data collection endpoint and rule, 90-day retention on the OpenTelemetry tables, and one role for the collector's identity. No key is accepted and metrics are not stored yet.
+
 - Add the operations console in development (`nodes/admin`): its resource group, vault and single-replica Container App with its own managed identity, and its state container. Releases own the image and settings.
 
 - Require an explicit clean secret-scan verdict in the Terraform aggregate gate; warning-only scanner success and missing verdicts cannot pass.

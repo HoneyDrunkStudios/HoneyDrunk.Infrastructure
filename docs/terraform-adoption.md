@@ -31,6 +31,7 @@ provider's syntax; some differ from ARM IDs.
 | nodes/identity-data (deployed) | identity-data-dev | dev/identity-data.tfstate |
 | nodes/identity-vault (deployed) | identity-vault-dev | dev/identity-vault.tfstate |
 | nodes/admin | admin-dev | dev/admin.tfstate |
+| nodes/pulse-telemetry | pulse-dev | dev/pulse-telemetry.tfstate |
 | nodes/identity-messaging (not deployed) | identity-messaging-dev | dev/identity-messaging.tfstate |
 
 The original manifest is the preserved import inventory, not a complete list of
