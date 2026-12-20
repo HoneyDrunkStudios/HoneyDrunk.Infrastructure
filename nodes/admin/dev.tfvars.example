@@ -1,0 +1,4 @@
+# Copy outside the repository; the real file is never committed.
+subscription_id    = "<development subscription id>"
+tenant_id          = "<workforce tenant id>"
+operator_object_id = "<the operator's object id>"

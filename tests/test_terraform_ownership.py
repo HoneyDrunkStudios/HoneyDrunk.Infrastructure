@@ -46,7 +46,7 @@ class TerraformOwnershipTests(unittest.TestCase):
     def test_adopted_recoverable_resources_never_automatically_purge(self):
         # prevent_destroy disappears when a block is removed; provider behavior
         # must still retain recovery instead of turning deletion into a purge.
-        for root in ['nodes/pulse-runtime', 'nodes/notify', 'nodes/automation']:
+        for root in ['nodes/pulse-runtime', 'nodes/notify', 'nodes/automation', 'nodes/admin']:
             provider = config(f'{root}/versions.tf')['provider'][0]['azurerm']
             vault = provider['features'][0]['key_vault'][0]
             self.assertFalse(vault['purge_soft_delete_on_destroy'])
@@ -65,6 +65,13 @@ class TerraformOwnershipTests(unittest.TestCase):
         })
         self.assertTrue(app['lifecycle'][0]['prevent_destroy'])
         self.assertFalse((ROOT / 'nodes/pulse').exists(), 'Legacy grant root would create a second owner')
+
+    def test_admin_releases_own_the_image_and_settings(self):
+        app = next(r['azurerm_container_app'] for r in config('nodes/admin/main.tf')['resource'] if 'azurerm_container_app' in r)['admin']
+        self.assertEqual(set(app['lifecycle'][0]['ignore_changes']), {
+            '${template[0].container[0].image}', '${template[0].container[0].env}', '${template[0].revision_suffix}',
+        })
+        self.assertTrue(app['lifecycle'][0]['prevent_destroy'])
 
     def test_identity_data_cannot_write_sql_server_admin_or_network(self):
         data = config('nodes/identity-data/main.tf')
@@ -96,7 +103,7 @@ class TerraformOwnershipTests(unittest.TestCase):
 
     def test_roots_have_no_destroy_switch_or_deployment_trigger(self):
         roots = json.loads((ROOT / 'terraform-roots.json').read_text())
-        self.assertEqual(len(roots), 19)
+        self.assertEqual(len(roots), 20)
         for root in roots:
             data = config(f'{root}/main.tf')
             for module in data.get('module', []):

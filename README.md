@@ -11,7 +11,7 @@ Start with [estate ownership and runtime exceptions](docs/terraform-adoption.md)
 [adoption manifest](adoption-manifest.json). Azure resource definitions belong here;
 reusable orchestration belongs in HoneyDrunk.Actions. There is no live apply workflow.
 
-`terraform-roots.json` enumerates 19 independent roots, including the existing
+`terraform-roots.json` enumerates 20 independent roots, including the existing
 estate, protected backend, six deployed Identity/network/SQL roots and the
 unexecuted Identity messaging proposal. Reusable
 modules remain available for future resources. Development names, regions and

@@ -5,6 +5,8 @@ recorded here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1
 
 ## [Unreleased]
 
+- Add the operations console in development (`nodes/admin`): its resource group, vault and single-replica Container App with its own managed identity, and its state container. Releases own the image and settings.
+
 - Require an explicit clean secret-scan verdict in the Terraform aggregate gate; warning-only scanner success and missing verdicts cannot pass.
 
 - Preserve recovery after a resource block is removed: disable vault/App Configuration automatic purge and recovery, and Log Analytics permanent deletion.
