@@ -15,4 +15,6 @@ After an apply, copy the two outputs to `HoneyDrunk:AzureMonitor:TracesEndpoint`
 
 Metrics are not stored yet. They need an Azure Monitor workspace and senders that use delta temporality.
 
-The workspace has no daily cap, so the collector must require sign-in for ingestion before it sends here. Read [state and authentication](../../docs/terraform-state.md) before a plan.
+The rule also declares agent sources for the OpenTelemetry streams. Azure refuses the rule when only the direct sources name Application Insights. They collect nothing unless someone who can change this subscription attaches a machine to the rule.
+
+The workspace has no daily cap, so the collector sends here only what a signed-in sender sent. Read [state and authentication](../../docs/terraform-state.md) before a plan.
