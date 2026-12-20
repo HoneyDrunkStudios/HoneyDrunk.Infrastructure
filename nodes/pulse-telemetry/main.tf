@@ -11,8 +11,15 @@ locals {
     "hd:node"        = "honeydrunk-pulse"
     "hd:owner"       = "honeydrunkstudios"
   }
-  trace_streams = ["Microsoft-OTel-Traces-Spans", "Microsoft-OTel-Traces-Events", "Microsoft-OTel-Traces-Resources"]
-  log_streams   = ["Microsoft-OTel-Logs"]
+  streams = {
+    otelLogs   = ["Microsoft-OTel-Logs"]
+    otelTraces = ["Microsoft-OTel-Traces-Spans", "Microsoft-OTel-Traces-Events", "Microsoft-OTel-Traces-Resources"]
+  }
+  enrichment = {
+    enrichWithReference            = "applicationInsights"
+    enrichWithResourceAttributes   = ["*"]
+    replaceResourceIdWithReference = true
+  }
 }
 
 # Only the identity is read: the AzureRM data source would also copy the app's secrets into state.
@@ -66,26 +73,14 @@ resource "azapi_resource" "rule" {
       references = {
         applicationInsights = [{ name = "applicationInsights", resourceId = azurerm_application_insights.pulse.id }]
       }
-      directDataSources = {
-        otelTraces = [{
-          name                           = "otelTraces"
-          streams                        = local.trace_streams
-          enrichWithResourceAttributes   = ["*"]
-          enrichWithReference            = "applicationInsights"
-          replaceResourceIdWithReference = true
-        }]
-        otelLogs = [{
-          name                           = "otelLogs"
-          streams                        = local.log_streams
-          enrichWithResourceAttributes   = ["*"]
-          enrichWithReference            = "applicationInsights"
-          replaceResourceIdWithReference = true
-        }]
-      }
+      # Azure only counts the reference as used from dataSources, so both lists are needed,
+      # although nothing but the collector sends here.
+      dataSources       = { for kind, streams in local.streams : kind => [merge(local.enrichment, { name = "${kind}Agent", streams = streams })] }
+      directDataSources = { for kind, streams in local.streams : kind => [merge(local.enrichment, { name = kind, streams = streams })] }
       destinations = {
         logAnalytics = [{ name = "workspace", workspaceResourceId = local.workspace_id }]
       }
-      dataFlows = [{ streams = concat(local.log_streams, local.trace_streams), destinations = ["workspace"] }]
+      dataFlows = [{ streams = concat(local.streams.otelLogs, local.streams.otelTraces), destinations = ["workspace"] }]
     }
   }
   response_export_values = ["properties.immutableId"]
@@ -106,5 +101,5 @@ resource "azapi_update_resource" "retention" {
   type      = "Microsoft.OperationalInsights/workspaces/tables@2023-09-01"
   name      = each.key
   parent_id = local.workspace_id
-  body      = { properties = { retentionInDays = 90 } }
+  body      = { properties = { retentionInDays = 90, totalRetentionInDays = 90 } }
 }

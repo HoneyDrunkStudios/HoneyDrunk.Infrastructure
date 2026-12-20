@@ -27,10 +27,17 @@ run "least_access" {
     error_message = "Only the collector's own identity may send."
   }
 }
+run "traces_and_logs_only" {
+  command = plan
+  assert {
+    condition     = toset(keys(azapi_resource.rule.body.properties.directDataSources)) == toset(["otelLogs", "otelTraces"]) && toset(keys(azapi_resource.rule.body.properties.dataSources)) == toset(["otelLogs", "otelTraces"])
+    error_message = "Azure refuses the rule unless both source lists name the same signals."
+  }
+}
 run "ninety_days" {
   command = plan
   assert {
-    condition     = length(azapi_update_resource.retention) == 4 && alltrue([for table in azapi_update_resource.retention : table.body.properties.retentionInDays == 90])
+    condition     = length(azapi_update_resource.retention) == 4 && alltrue([for table in azapi_update_resource.retention : table.body.properties == { retentionInDays = 90, totalRetentionInDays = 90 }])
     error_message = "ADR-0040 keeps traces and logs for 90 days."
   }
 }
