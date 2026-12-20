@@ -66,6 +66,17 @@ class TerraformOwnershipTests(unittest.TestCase):
         self.assertTrue(app['lifecycle'][0]['prevent_destroy'])
         self.assertFalse((ROOT / 'nodes/pulse').exists(), 'Legacy grant root would create a second owner')
 
+    def test_pulse_telemetry_store_takes_no_key_and_copies_no_secret(self):
+        telemetry = config('nodes/pulse-telemetry/main.tf')
+        insights = next(r['azurerm_application_insights'] for r in telemetry['resource'] if 'azurerm_application_insights' in r)['pulse']
+        self.assertFalse(insights['local_authentication_enabled'])
+        grants = [body for r in telemetry['resource'] for body in r.get('azurerm_role_assignment', {}).values()]
+        self.assertEqual([grant['role_definition_name'] for grant in grants], ['Monitoring Metrics Publisher'])
+        self.assertEqual(grants[0]['scope'], '${azapi_resource.rule.id}')
+        # The whole app resource would carry its secrets into state.
+        self.assertEqual(telemetry['data'][0]['azapi_resource']['collector']['response_export_values'], ['identity.principalId'])
+        self.assertNotIn('connection_string', (ROOT / 'nodes/pulse-telemetry/outputs.tf').read_text())
+
     def test_admin_releases_own_the_image_and_settings(self):
         app = next(r['azurerm_container_app'] for r in config('nodes/admin/main.tf')['resource'] if 'azurerm_container_app' in r)['admin']
         self.assertEqual(set(app['lifecycle'][0]['ignore_changes']), {
@@ -103,7 +114,7 @@ class TerraformOwnershipTests(unittest.TestCase):
 
     def test_roots_have_no_destroy_switch_or_deployment_trigger(self):
         roots = json.loads((ROOT / 'terraform-roots.json').read_text())
-        self.assertEqual(len(roots), 20)
+        self.assertEqual(len(roots), 21)
         for root in roots:
             data = config(f'{root}/main.tf')
             for module in data.get('module', []):
